@@ -1,8 +1,13 @@
+DROP SCHEMA public CASCADE;
+CREATE SCHEMA public;
+
 -- Enums
 CREATE TYPE user_role AS ENUM ('CUSTOMER', 'ADMIN', 'OPS_MANAGER');
 CREATE TYPE rfq_status AS ENUM ('DRAFT', 'SUBMITTED', 'REVIEWING', 'QUOTED', 'ACCEPTED', 'REJECTED');
-CREATE TYPE shipment_status AS ENUM ('PENDING', 'BOOKED', 'IN_TRANSIT', 'CUSTOMS', 'DELIVERED', 'CANCELLED');
+-- Matching user exact stages over normal shipment stages:
+CREATE TYPE shipment_status AS ENUM ('RFQ_APPROVED', 'SUPPLIER_FINALIZED', 'PRODUCTION', 'QUALITY_CHECK', 'SHIPPING', 'CUSTOMS_CLEARANCE', 'DELIVERED', 'CANCELLED');
 CREATE TYPE shipping_mode AS ENUM ('AIR', 'SEA', 'ROAD', 'RAIL');
+CREATE TYPE entity_type_enum AS ENUM ('RFQ', 'SHIPMENT');
 
 -- Users
 CREATE TABLE users (
@@ -31,7 +36,7 @@ CREATE TABLE rfqs (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     user_id UUID REFERENCES users(id),
     product_name VARCHAR(255) NOT NULL,
-    hs_code VARCHAR(20),
+    hs_code VARCHAR(255),
     quantity INTEGER NOT NULL,
     target_price DECIMAL(10,2),
     status rfq_status DEFAULT 'DRAFT',
@@ -47,7 +52,7 @@ CREATE TABLE shipments (
     supplier_id UUID REFERENCES suppliers(id),
     tracking_number VARCHAR(100) UNIQUE,
     mode shipping_mode NOT NULL,
-    status shipment_status DEFAULT 'PENDING',
+    status shipment_status DEFAULT 'RFQ_APPROVED',
     origin VARCHAR(255),
     destination VARCHAR(255),
     estimated_departure DATE,
@@ -85,11 +90,33 @@ CREATE INDEX idx_shipment_activities_shipment_id ON shipment_activities(shipment
 -- Documents
 CREATE TABLE documents (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    entity_id UUID NOT NULL, -- Generic ID (could be RFQ or Shipment)
-    entity_type VARCHAR(50) NOT NULL, -- 'RFQ', 'SHIPMENT'
+    entity_id UUID NOT NULL,
+    entity_type entity_type_enum NOT NULL,
     file_url TEXT NOT NULL,
     document_type VARCHAR(100), -- 'INVOICE', 'BILL_OF_LADING', 'PACKING_LIST'
     uploaded_by UUID REFERENCES users(id),
     uploaded_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 CREATE INDEX idx_documents_entity ON documents(entity_id, entity_type);
+
+-- Activity Logs
+CREATE TABLE activity_logs (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id),
+    action VARCHAR(255) NOT NULL,
+    entity_type entity_type_enum NOT NULL,
+    entity_id UUID NOT NULL,
+    timestamp TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+CREATE INDEX idx_activity_logs_entity ON activity_logs(entity_id, entity_type);
+
+-- Notifications
+CREATE TABLE notifications (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID REFERENCES users(id),
+    message TEXT NOT NULL,
+    type VARCHAR(100),
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+CREATE INDEX idx_notifications_user ON notifications(user_id);
