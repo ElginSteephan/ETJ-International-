@@ -33,7 +33,8 @@ export default function Dashboard() {
   if (loading) return <div className="p-8 text-center text-zinc-500">Loading dashboard...</div>;
 
   if (!user || user.role?.toUpperCase() !== 'CUSTOMER') {
-    return <div className="p-8 text-center text-red-500 font-medium">Access Denied. Customer Role Required.</div>;
+    if (typeof window !== 'undefined') window.location.replace('/unauthorized');
+    return null;
   }
 
   const filteredRfqs = rfqs.filter(r => r.id.toLowerCase().includes(search.toLowerCase()) || r.product_name.toLowerCase().includes(search.toLowerCase()));

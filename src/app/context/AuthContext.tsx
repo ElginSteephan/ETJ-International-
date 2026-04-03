@@ -2,7 +2,7 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 
 type Role = "Customer" | "Admin" | "Operations" | "Sales" | "CUSTOMER" | "ADMIN";
-type User = { email: string; role: Role; id?: string };
+type User = { email: string; role: Role; id?: string; company_name?: string };
 
 interface AuthContextType {
   user: User | null;

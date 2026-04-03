@@ -70,7 +70,8 @@ export default function AdminDashboard() {
   if (loading) return <div className="p-8 text-center text-zinc-500">Loading Operations Panel...</div>;
 
   if (!user || (user.role?.toUpperCase() !== 'ADMIN' && user.role?.toUpperCase() !== 'OPS_MANAGER')) {
-    return <div className="p-8 text-center text-red-500 font-medium">Access Denied. Internal Operations Clearance Required.</div>;
+    if (typeof window !== 'undefined') window.location.replace('/unauthorized');
+    return null;
   }
 
   const filteredRfqs = rfqs.filter(r => r.id.includes(search) || r.product_name.includes(search) || r.company_name?.includes(search));
