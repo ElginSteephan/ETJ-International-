@@ -4,7 +4,7 @@ import jwt from 'jsonwebtoken';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_jwt_key';
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const token = req.cookies.get('auth_token')?.value;
     if (!token) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
        return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
     
-    const rfqId = params.id;
+    const { id: rfqId } = await params;
     const { action } = await req.json(); // "APPROVE" or "REJECT"
     
     try {

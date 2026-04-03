@@ -105,7 +105,7 @@ export default function RFQDetailPage({ params }: { params: Promise<{ id: string
                          <div className="flex flex-col gap-2">
                             {['INVOICE', 'BILL_OF_LADING', 'PACKING_LIST'].map(type => (
                                <label key={type} className="flex items-center justify-center p-2 border rounded border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-medium cursor-pointer transition">
-                                  <Upload className="h-3 w-3 mr-2" /> Upload {type.replace(/_/g[0], ' ')}
+                                  <Upload className="h-3 w-3 mr-2" /> Upload {type.replace(/_/g, ' ')}
                                   <input type="file" className="hidden" disabled={uploading} onChange={(e) => handleDocumentUpload(e, type)} />
                                </label>
                             ))}
