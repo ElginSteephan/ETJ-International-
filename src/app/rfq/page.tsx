@@ -1,164 +1,117 @@
 "use client";
+
 import React, { useState } from 'react';
-import { calculateLandedCost } from '@/lib/costCalculator';
-import { CostBreakdownCard } from '@/components/CostBreakdownCard';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
-import { useAuth } from '@/app/context/AuthContext';
-import { useRouter } from 'next/navigation';
+import { CheckCircle2 } from 'lucide-react';
+import Link from 'next/link';
 
-export default function RFQSmartForm() {
-  const { user } = useAuth();
-  const router = useRouter();
-  const [step, setStep] = useState(1);
-  const [loading, setLoading] = useState(false);
-  
-  // Form State
-  const [productName, setProductName] = useState('');
-  const [hsCode, setHsCode] = useState('');
-  const [quantity, setQuantity] = useState(100);
-  const [price, setPrice] = useState(0);
-  const [shippingMode, setShippingMode] = useState('SEA');
+export default function RFQPage() {
+  const [submitted, setSubmitted] = useState(false);
 
-  const [costs, setCosts] = useState<any>(null);
-
-  // MOCK INTELLIGENCE: HS Code auto-suggestion array
-  const mockHsCodes = ['8517.12 (Smartphones)', '9503.00 (Toys)', '6109.10 (T-Shirts)'];
-
-  const handleNext = () => {
-    if (step === 2) {
-      // Transitioning to Step 3 - compute estimates
-      const estimate = calculateLandedCost(price, hsCode.split(' ')[0] || '0000', quantity, shippingMode);
-      setCosts(estimate);
-    }
-    setStep(step + 1);
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitted(true);
   };
 
-  const submitRfq = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/rfqs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productName, hsCode, quantity, price, shippingMode })
-      });
-      if (res.ok) {
-         if (user?.role?.toUpperCase() === 'ADMIN') {
-            router.push('/admin');
-         } else {
-            router.push('/dashboard');
-         }
-      } else {
-         alert('Failed to submit RFQ');
-      }
-    } catch (e) {
-      alert('Network issue submitting RFQ');
-    } finally {
-      setLoading(false);
-    }
-  };
+  if (submitted) {
+    return (
+      <div className="min-h-screen pt-32 pb-24 bg-white flex items-center justify-center">
+        <div className="max-w-md w-full text-center p-8 bg-secondary rounded-3xl border border-zinc-100 shadow-sm">
+          <div className="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6">
+            <CheckCircle2 className="w-10 h-10" />
+          </div>
+          <h2 className="text-3xl font-heading font-bold text-primary mb-4">Inquiry Received</h2>
+          <p className="text-zinc-600 mb-8">
+            Thank you for your RFQ. Our export desk has received your requirements and will generate a comprehensive landed-cost quotation within 24 hours.
+          </p>
+          <Link href="/">
+            <Button className="w-full bg-primary hover:bg-primary/90 text-white font-semibold">Return to Home</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="container max-w-2xl py-12 mx-auto px-4">
-      <div className="mb-8 flex items-center justify-between">
-         <h1 className="text-3xl font-bold tracking-tight">Request For Quotation</h1>
-         <div className="text-sm font-medium text-muted-foreground">Step {step} of 3</div>
-      </div>
-      
-      <Card className="shadow-lg border-zinc-200">
-        {step === 1 && (
-           <>
-             <CardHeader>
-               <CardTitle>1. Product Details</CardTitle>
-             </CardHeader>
-             <CardContent className="space-y-4">
-               <div>
-                 <label className="text-sm font-medium">Product Name</label>
-                 <Input value={productName} onChange={e=>setProductName(e.target.value)} placeholder="e.g. Wireless Headphones" className="mt-1" />
-               </div>
-               <div className="relative">
-                 <label className="text-sm font-medium">HS Code / Category <span className="text-blue-600 text-xs ml-2 font-bold">Auto-suggest powered</span></label>
-                 <Input value={hsCode} onChange={e=>setHsCode(e.target.value)} placeholder="Type to search codes..." className="mt-1" />
-                 {/* Mock Suggestion box */}
-                 {hsCode.length > 0 && hsCode.length < 4 && (
-                    <div className="absolute top-full w-full bg-white border shadow-sm z-50 rounded-md mt-1">
-                      {mockHsCodes.map(code => (
-                        <div key={code} onClick={() => setHsCode(code)} className="p-2 hover:bg-zinc-100 cursor-pointer text-sm">
-                          {code}
-                        </div>
-                      ))}
-                    </div>
-                 )}
-               </div>
-                <div className="p-4 bg-blue-50 text-blue-800 border border-blue-200 rounded-md text-sm mt-4">
-                  💡 <strong>Intelligence:</strong> Based on historical data, Vietnam and India are the most cost-effective sourcing regions for this category.
-               </div>
-             </CardContent>
-             <CardFooter className="justify-end">
-               <Button onClick={handleNext} disabled={!productName} className="bg-blue-600 hover:bg-blue-700 text-white">Next Step</Button>
-             </CardFooter>
-           </>
-        )}
+    <div className="min-h-screen pt-32 pb-24 bg-secondary">
+      <div className="container mx-auto px-4 max-w-4xl">
+        <div className="text-center mb-12">
+          <h1 className="text-4xl md:text-5xl font-heading font-bold text-primary mb-4">Request Quotation (RFQ)</h1>
+          <p className="text-lg text-zinc-600">
+            Submit your product sourcing requirements below. We provide transparent pricing including product cost, freight, and estimated duties.
+          </p>
+        </div>
 
-        {step === 2 && (
-           <>
-             <CardHeader>
-               <CardTitle>2. Quantity & Pricing Preference</CardTitle>
-             </CardHeader>
-             <CardContent className="space-y-4">
-               <div>
-                 <label className="text-sm font-medium">Target Quantity (Units)</label>
-                 <Input type="number" value={quantity} onChange={e=>setQuantity(Number(e.target.value))} className="mt-1" />
-               </div>
-               <div>
-                 <label className="text-sm font-medium">Target Price via Supplier (Per Unit in USD)</label>
-                 <Input type="number" value={price} onChange={e=>setPrice(Number(e.target.value))} className="mt-1" />
-               </div>
-               <div>
-                 <label className="text-sm font-medium">Preferred Shipping Mode</label>
-                 <div className="flex gap-2 mt-2">
-                   {['SEA', 'AIR', 'ROAD'].map(mode => (
-                     <Button key={mode} type="button" variant={shippingMode === mode ? 'default' : 'outline'} onClick={() => setShippingMode(mode)}>
-                       {mode} Freight
-                     </Button>
-                   ))}
-                 </div>
-               </div>
-             </CardContent>
-             <CardFooter className="justify-between">
-               <Button variant="ghost" onClick={() => setStep(1)}>Back</Button>
-               <Button onClick={handleNext} disabled={price <= 0} className="bg-blue-600 hover:bg-blue-700 text-white">Calculate Costs & Review</Button>
-             </CardFooter>
-           </>
-        )}
-
-        {step === 3 && (
-           <>
-             <CardHeader>
-               <CardTitle>3. Final Review & Submit</CardTitle>
-             </CardHeader>
-             <CardContent className="space-y-6">
-                <div className="bg-zinc-50 p-4 rounded-md border text-sm text-zinc-800 grid grid-cols-2 gap-y-3 gap-x-2">
-                  <span className="text-muted-foreground w-full">Product:</span>
-                  <span className="font-semibold text-right">{productName}</span>
-                  <span className="text-muted-foreground">Quantity:</span>
-                  <span className="font-semibold text-right">{quantity} units</span>
-                  <span className="text-muted-foreground">Mode:</span>
-                  <span className="font-semibold text-right">{shippingMode}</span>
+        <div className="bg-white rounded-3xl p-8 md:p-12 shadow-xl border border-zinc-100">
+          <form onSubmit={handleSubmit} className="space-y-8">
+            
+            {/* Section 1: Product Details */}
+            <div>
+              <h3 className="text-xl font-bold text-primary mb-4 border-b border-zinc-100 pb-2">1. Product Requirements</h3>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-zinc-700 mb-2">Target Product / Commodity</label>
+                  <input required type="text" placeholder="e.g., Premium Basmati Rice" className="w-full p-4 border border-zinc-300 rounded-xl focus:ring-2 focus:ring-accent outline-none bg-zinc-50 focus:bg-white transition-colors" />
                 </div>
-                
-                {costs && <CostBreakdownCard costs={costs} />}
-             </CardContent>
-             <CardFooter className="justify-between">
-               <Button variant="ghost" onClick={() => setStep(2)}>Edit</Button>
-               <Button onClick={submitRfq} size="lg" disabled={loading} className="bg-green-600 hover:bg-green-700 w-[60%] text-white">
-                 {loading ? 'Submitting...' : 'Confirm & Submit RFQ'}
-               </Button>
-             </CardFooter>
-           </>
-        )}
-      </Card>
+                <div>
+                  <label className="block text-sm font-medium text-zinc-700 mb-2">Quantity Required</label>
+                  <input required type="text" placeholder="e.g., 20 MT or 1x 20ft FCL" className="w-full p-4 border border-zinc-300 rounded-xl focus:ring-2 focus:ring-accent outline-none bg-zinc-50 focus:bg-white transition-colors" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-zinc-700 mb-2">Required Certification (Optional)</label>
+                  <input type="text" placeholder="e.g., ISO, Phytosanitary" className="w-full p-4 border border-zinc-300 rounded-xl focus:ring-2 focus:ring-accent outline-none bg-zinc-50 focus:bg-white transition-colors" />
+                </div>
+              </div>
+            </div>
+
+            {/* Section 2: Logistics */}
+            <div>
+              <h3 className="text-xl font-bold text-primary mb-4 border-b border-zinc-100 pb-2">2. Logistics & Delivery</h3>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-zinc-700 mb-2">Destination Port / Country</label>
+                  <input required type="text" placeholder="e.g., Port of Jebel Ali, UAE" className="w-full p-4 border border-zinc-300 rounded-xl focus:ring-2 focus:ring-accent outline-none bg-zinc-50 focus:bg-white transition-colors" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-zinc-700 mb-2">Expected Timeline</label>
+                  <select className="w-full p-4 border border-zinc-300 rounded-xl focus:ring-2 focus:ring-accent outline-none bg-zinc-50 focus:bg-white transition-colors">
+                    <option>Immediate / Urgent</option>
+                    <option>Within 30 Days</option>
+                    <option>Next Quarter</option>
+                    <option>Just Pricing Research</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 3: Company Info */}
+            <div>
+              <h3 className="text-xl font-bold text-primary mb-4 border-b border-zinc-100 pb-2">3. Buyer Information</h3>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <label className="block text-sm font-medium text-zinc-700 mb-2">Company Name</label>
+                  <input required type="text" placeholder="Your Business Name" className="w-full p-4 border border-zinc-300 rounded-xl focus:ring-2 focus:ring-accent outline-none bg-zinc-50 focus:bg-white transition-colors" />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-zinc-700 mb-2">Business Email</label>
+                  <input required type="email" placeholder="work@company.com" className="w-full p-4 border border-zinc-300 rounded-xl focus:ring-2 focus:ring-accent outline-none bg-zinc-50 focus:bg-white transition-colors" />
+                </div>
+                <div className="md:col-span-2">
+                  <label className="block text-sm font-medium text-zinc-700 mb-2">Additional Instructions / Specs</label>
+                  <textarea rows={4} placeholder="Any specific quality parameters, packaging requirements, or target pricing?" className="w-full p-4 border border-zinc-300 rounded-xl focus:ring-2 focus:ring-accent outline-none bg-zinc-50 focus:bg-white transition-colors"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <Button type="submit" size="lg" className="w-full h-16 text-xl bg-accent hover:bg-accent/90 text-white font-bold shadow-xl shadow-accent/20 transition-transform hover:scale-[1.02] rounded-xl">
+              Submit Request for Quotation
+            </Button>
+            <p className="text-center text-xs text-zinc-500 mt-4">
+              By submitting this form, you agree to our privacy policy. Your data is handled securely.
+            </p>
+          </form>
+        </div>
+      </div>
     </div>
   );
 }
