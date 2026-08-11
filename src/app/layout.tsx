@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-heading" });
 const sora = Sora({ subsets: ["latin"], variable: "--font-accent" });
@@ -50,6 +51,7 @@ export default function RootLayout({
           </main>
           <Footer />
         </TooltipProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
